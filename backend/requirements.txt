@@ -1,4 +1,4 @@
-django>=5.2,<6
+django>=6.1.3,<7
 djangorestframework
 djangorestframework-simplejwt
 psycopg[binary]
