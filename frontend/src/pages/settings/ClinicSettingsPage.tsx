@@ -5,6 +5,7 @@ import { API_URL, clinicApi } from '@/api'
 import { Button, Card, CardHeader, Input, PageHeader, PageLoader, Select } from '@/components/ui'
 import { useAction } from '@/hooks/useAction'
 import { useAuth } from '@/hooks/useAuth'
+import { maskPhone } from '@/lib/format'
 import type { Clinic } from '@/types'
 import { LinkRow } from './components/LinkRow'
 
@@ -51,7 +52,7 @@ function ClinicForm({ clinic }: { clinic: Clinic }) {
             <fieldset disabled={!writable} className="contents">
               <Input label="Nome" value={form.name} onChange={(e) => set('name', e.target.value)} wrapperClassName="sm:col-span-2" />
               <Input label="CNPJ" value={form.document} onChange={(e) => set('document', e.target.value)} />
-              <Input label="Telefone" value={form.phone} onChange={(e) => set('phone', e.target.value)} />
+              <Input label="Telefone" inputMode="tel" placeholder="(11) 99999-9999" value={maskPhone(form.phone)} onChange={(e) => set('phone', e.target.value.replace(/\D/g, '').slice(0, 11))} />
               <Input label="E-mail" type="email" value={form.email} onChange={(e) => set('email', e.target.value)} wrapperClassName="sm:col-span-2" />
               <Input label="Endereço" value={form.address} onChange={(e) => set('address', e.target.value)} wrapperClassName="sm:col-span-2" />
               <Select label="Abre às" value={form.opening_hour} onChange={(e) => set('opening_hour', Number(e.target.value))} options={HOURS.slice(0, 24)} />

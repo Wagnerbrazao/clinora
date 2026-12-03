@@ -18,6 +18,11 @@ export function NpsCard({ nps }: { nps: NpsSummary }) {
           </Link>
         }
       />
+      {nps.responses === 0 ? (
+        <p className="px-5 pb-5 text-sm text-slate-500">
+          {nps.sent ? `${nps.sent} pesquisas enviadas, aguardando as primeiras respostas.` : 'A nota aparece aqui quando os pacientes responderem à pesquisa enviada após a consulta.'}
+        </p>
+      ) : (
       <div className="flex items-end gap-4 px-5 pb-5">
         <span className={cn('text-5xl font-semibold tracking-tight tabular-nums', tone)}>{nps.nps ?? '—'}</span>
         <div className="pb-1.5 text-xs text-slate-500">
@@ -27,6 +32,7 @@ export function NpsCard({ nps }: { nps: NpsSummary }) {
           </p>
         </div>
       </div>
+      )}
     </Card>
   )
 }

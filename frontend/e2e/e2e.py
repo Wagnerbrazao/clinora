@@ -125,6 +125,34 @@ with sync_playwright() as p:
         dlg.get_by_role("button", name="Agendar").click()
         toast(page, "agendad")
 
+    @step(page, "agenda: clicar num horário vazio já traz profissional e horário")
+    def _():
+        far = next_weekday(day + timedelta(days=21))  # dia sem consultas da demonstração
+        page.goto(BASE + f"/agenda?date={far.isoformat()}")
+        col = page.locator("[data-agenda-col]").first
+        col.wait_for()
+        col.click(position={"x": 60, "y": 72 * 2 + 40})  # 2h30 depois da abertura
+        dlg = page.get_by_role("dialog")
+        expect(dlg.get_by_label("Profissional")).not_to_have_value("")
+        expect(dlg.locator("button.bg-brand-500", has_text=re.compile(r"^\d{2}:30$"))).to_be_visible()
+        page.keyboard.press("Escape")
+
+    @step(page, "agenda: semana sem consultas sobrepostas")
+    def _():
+        page.goto(BASE + "/agenda")
+        page.get_by_role("button", name="Semana").click()
+        page.wait_for_timeout(1200)
+        overlaps = page.evaluate("""() => {
+          let n = 0
+          for (const col of document.querySelectorAll('[data-agenda-col]')) {
+            const r = [...col.querySelectorAll('button[title]')].map((b) => b.getBoundingClientRect())
+            for (let i = 0; i < r.length; i++) for (let j = i + 1; j < r.length; j++)
+              if (r[i].left < r[j].right - 1 && r[j].left < r[i].right - 1 && r[i].top < r[j].bottom - 1 && r[j].top < r[i].bottom - 1) n++
+          }
+          return n
+        }""")
+        assert overlaps == 0, f"{overlaps} consultas sobrepostas na semana"
+
     @step(page, "abrir consulta e fazer o fluxo de status até concluir")
     def _():
         page.goto(BASE + f"/agenda?date={day.isoformat()}")

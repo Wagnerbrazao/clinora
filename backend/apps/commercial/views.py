@@ -20,7 +20,7 @@ class StageViewSet(TenantViewSet):
     required_permissions = crud_permissions("commercial:read", "settings:manage")
 
     def get_queryset(self):
-        return super().get_queryset().annotate(leads_count=Count("leads"), total_cents=Coalesce(Sum("leads__value_cents"), 0))
+        return super().get_queryset().annotate(leads_count=Count("leads"), total_cents=Coalesce(Sum("leads__value_cents"), 0)).order_by("order")
 
 
 class LeadViewSet(TenantViewSet):

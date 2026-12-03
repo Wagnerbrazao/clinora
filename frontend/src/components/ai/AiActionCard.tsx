@@ -9,6 +9,7 @@ import { relative, usd } from '@/lib/format'
 import { AI_ACTION_KINDS, AI_SOURCES } from '@/lib/labels'
 import type { AiAction } from '@/types'
 import { AdjustModal } from './AdjustModal'
+import { editableKeys } from './editable'
 import { AI_INVALIDATE } from './invalidate'
 
 const STATUS_CHIP: Record<AiAction['status'], { icon: React.ReactNode; label: string; cls: string }> = {
@@ -32,6 +33,7 @@ export function AiActionCard({ action, compact }: { action: AiAction; compact?: 
   const chip = STATUS_CHIP[action.status] ?? STATUS_CHIP.PROPOSED
   const pending = action.status === 'PROPOSED'
   const tokens = action.input_tokens + action.output_tokens
+  const adjustable = editableKeys(action.payload).length > 0
 
   return (
     <div className={cn('animate-fade-in flex flex-col rounded-2xl border bg-white shadow-sm shadow-slate-200/50', pending ? 'border-slate-200 transition-shadow hover:shadow-md hover:shadow-slate-300/40' : 'border-slate-100 opacity-90')}>
@@ -59,7 +61,7 @@ export function AiActionCard({ action, compact }: { action: AiAction; compact?: 
         {action.error && <p className="mt-3 rounded-xl bg-red-50 p-3 text-xs text-red-600">{action.error}</p>}
         <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-slate-400">
           <Badge tone="blue">{AI_SOURCES[action.source] ?? action.source}</Badge>
-          {action.model && (
+          {action.model && action.model !== 'regras' && (
             <span className="inline-flex items-center gap-1">
               <Cpu className="size-3" /> {action.model}
             </span>
@@ -79,9 +81,11 @@ export function AiActionCard({ action, compact }: { action: AiAction; compact?: 
           <Button variant="ghost" size="md" className="text-slate-500" icon={<X className="size-4" />} loading={reject.isPending} onClick={() => reject.mutate()}>
             Recusar
           </Button>
-          <Button variant="secondary" className="flex-1 bg-slate-100 border-transparent hover:bg-slate-200" onClick={() => setAdjusting(true)}>
-            Ajustar
-          </Button>
+          {adjustable && (
+            <Button variant="secondary" className="flex-1 bg-slate-100 border-transparent hover:bg-slate-200" onClick={() => setAdjusting(true)}>
+              Ajustar
+            </Button>
+          )}
           <Button className="flex-1" loading={approve.isPending && !adjusting} onClick={() => approve.mutate(undefined)}>
             Aprovar
           </Button>

@@ -13,7 +13,7 @@ import { SlotPicker } from './SlotPicker'
 interface Props {
   open: boolean
   onClose: () => void
-  defaults?: { patient?: PickedPatient | null; professional?: number | null; date?: string }
+  defaults?: { patient?: PickedPatient | null; professional?: number | null; date?: string; time?: string }
   onCreated?: (a: Appointment) => void
 }
 
@@ -124,7 +124,7 @@ function NewAppointmentForm({ onClose, defaults, onCreated }: Omit<Props, 'open'
         </div>
         <div>
           <p className="mb-1.5 text-xs font-medium text-slate-600">Horário livre</p>
-          <SlotPicker professional={professional} date={day} duration={duration} value={slot} onChange={setSlot} />
+          <SlotPicker professional={professional} date={day} duration={duration} value={slot} onChange={setSlot} preferTime={day === defaults?.date ? defaults?.time : undefined} />
         </div>
         <div className="grid gap-3 sm:grid-cols-2">
           {usable.length > 0 && (

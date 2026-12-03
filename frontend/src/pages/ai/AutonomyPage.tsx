@@ -50,7 +50,6 @@ export default function AutonomyPage() {
           <div key={k} className="flex flex-wrap items-center justify-between gap-3 px-5 py-4">
             <div>
               <p className="text-sm font-medium text-slate-900">{AI_ACTION_KINDS[k] ?? k}</p>
-              <p className="text-xs text-slate-400">{k}</p>
             </div>
             {writable ? (
               <Segmented items={MODES} value={settings[k] ?? 'approval'} onChange={(mode) => save.mutate({ ...settings, [k]: mode })} />

@@ -99,7 +99,7 @@ export default function TransactionsPage() {
       />
       <Card>
         <TransactionFilters value={filters} onChange={setFilters} />
-        <div className="flex gap-6 border-y border-slate-100 bg-slate-50/50 px-5 py-3 text-sm">
+        <div className="flex flex-wrap gap-x-6 gap-y-1 border-y border-slate-100 bg-slate-50/50 px-5 py-3 text-sm">
           <span className="text-slate-500">Entradas <b className="ml-1 text-slate-900 tabular-nums">{brl(income)}</b></span>
           <span className="text-slate-500">Saídas <b className="ml-1 text-red-500 tabular-nums">{brl(expense)}</b></span>
           <span className="text-slate-500">Resultado <b className="ml-1 text-slate-900 tabular-nums">{brl(income - expense)}</b></span>

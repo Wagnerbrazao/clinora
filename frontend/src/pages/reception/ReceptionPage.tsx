@@ -40,7 +40,7 @@ export default function ReceptionPage() {
     <>
       <PageHeader
         title="Recepção"
-        subtitle={`${dateLong(now).replace(/^./, (c) => c.toUpperCase())} · ${data.missed.length} falta(s)/cancelamento(s)`}
+        subtitle={`${dateLong(now).replace(/^./, (c) => c.toUpperCase())} · ${data.missed.length === 0 ? 'nenhuma falta ou cancelamento' : data.missed.length === 1 ? '1 falta ou cancelamento' : `${data.missed.length} faltas ou cancelamentos`}`}
         actions={
           <a href="/painel" target="_blank" rel="noreferrer">
             <Button variant="secondary" icon={<Tv className="size-4" />}>
@@ -53,10 +53,10 @@ export default function ReceptionPage() {
         {COLUMNS.map((col) => {
           const items = data[col.key]
           return (
-            <section key={col.key} className="flex w-72 shrink-0 flex-col rounded-2xl bg-slate-100/70 p-2 xl:w-auto xl:flex-1">
+            <section key={col.key} className="flex w-72 shrink-0 flex-col rounded-2xl bg-slate-100/70 p-2 xl:w-auto xl:min-w-0 xl:flex-1 xl:shrink xl:basis-0">
               <header className="flex items-center gap-2 px-2 py-2">
                 <span className="size-2 rounded-full" style={{ backgroundColor: col.color }} />
-                <h2 className="text-sm font-semibold text-slate-800">{col.label}</h2>
+                <h2 className="truncate font-sans text-sm font-semibold text-slate-800">{col.label}</h2>
                 <span className="ml-auto rounded-full bg-white px-2 text-xs font-medium text-slate-500">{items.length}</span>
               </header>
               <div className="flex min-h-24 flex-col gap-2">
@@ -71,7 +71,7 @@ export default function ReceptionPage() {
                     onStatus={(x, target) => status.mutate({ id: x.id, target })}
                   />
                 ))}
-                {!items.length && <p className="px-2 py-6 text-center text-xs text-slate-400">Vazio</p>}
+                {!items.length && <p className="px-2 py-6 text-center text-xs text-slate-400">Ninguém aqui agora</p>}
               </div>
             </section>
           )

@@ -1,24 +1,18 @@
 import { useState } from 'react'
 import { Button, Input, Modal, Textarea } from '@/components/ui'
 import type { AiAction } from '@/types'
+import { editableKeys } from './editable'
 
 const LABELS: Record<string, string> = {
   body: 'Mensagem',
   message: 'Mensagem',
   text: 'Texto',
   starts_at: 'Início',
-  amount_cents: 'Valor (centavos)',
+  amount_cents: 'Valor (em centavos)',
   description: 'Descrição',
   due_date: 'Vencimento',
   room: 'Sala',
   notes: 'Observações',
-}
-
-/** Campos editáveis = valores simples do payload (exceto ids). */
-function editableKeys(payload: Record<string, unknown>): string[] {
-  return Object.entries(payload)
-    .filter(([k, v]) => (typeof v === 'string' || typeof v === 'number') && !k.endsWith('_id') && k !== 'id' && !['patient', 'professional', 'appointment', 'conversation', 'service', 'phone', 'name'].includes(k))
-    .map(([k]) => k)
 }
 
 function toLocalInput(iso: string): string {

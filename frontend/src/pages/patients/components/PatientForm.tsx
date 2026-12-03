@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Button, Input, Select, Textarea } from '@/components/ui'
+import { maskPhone } from '@/lib/format'
 import type { Patient, PatientInput } from '@/types'
 
 const SOURCES = ['Instagram', 'Google', 'Indicação', 'WhatsApp', 'Facebook', 'Site', 'Convênio', 'Outro']
@@ -48,7 +49,7 @@ export function PatientForm({ initial, loading, submitLabel = 'Salvar', disabled
     >
       <fieldset disabled={disabled} className="grid gap-3 sm:grid-cols-2">
         <Input label="Nome completo" value={f.name} onChange={set('name')} required wrapperClassName="sm:col-span-2" />
-        <Input label="WhatsApp" placeholder="(11) 99999-9999" value={f.phone} onChange={set('phone')} />
+        <Input label="WhatsApp" placeholder="(11) 99999-9999" inputMode="tel" value={maskPhone(f.phone)} onChange={(e) => set('phone')({ target: { value: e.target.value.replace(/\D/g, '').slice(0, 11) } })} />
         <Input label="E-mail" type="email" value={f.email} onChange={set('email')} />
         <Input label="CPF" value={f.cpf} onChange={set('cpf')} />
         <Input label="Data de nascimento" type="date" value={f.birth_date} onChange={set('birth_date')} />

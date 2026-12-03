@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { appointmentsApi, clinicApi } from '@/api'
 import { AppointmentDrawer } from '@/components/appointments/AppointmentDrawer'
@@ -11,7 +11,7 @@ import { cn } from '@/lib/cn'
 import { addDays, isoDay, startOfWeek, toDate } from '@/lib/format'
 import { AgendaToolbar, type AgendaView } from './components/AgendaToolbar'
 import { StatusLegend } from './components/StatusLegend'
-import { type GridColumn, TimeGrid } from './components/TimeGrid'
+import { type GridColumn, HOUR_PX, TimeGrid } from './components/TimeGrid'
 
 export default function AgendaPage() {
   const { can } = useAuth()
@@ -25,7 +25,7 @@ export default function AgendaPage() {
     }, { replace: true })
   const [profFilter, setProfFilter] = useState<number | null>(null)
   const [openId, setOpenId] = useState<number | null>(null)
-  const [creating, setCreating] = useState<{ professional?: number; date?: string } | null>(null)
+  const [creating, setCreating] = useState<{ professional?: number; date?: string; time?: string } | null>(null)
 
   const { data: professionals = [] } = useProfessionals()
   const { data: clinic } = useQuery({ queryKey: ['clinic'], queryFn: clinicApi.get, staleTime: 300_000 })
@@ -43,6 +43,8 @@ export default function AgendaPage() {
   })
 
   const active = professionals.filter((p) => p.active)
+  const workingDays = clinic?.working_days ?? [0, 1, 2, 3, 4, 5]
+  const closedToday = view === 'day' && !workingDays.includes((toDate(day).getDay() + 6) % 7)
   const columns: GridColumn[] =
     view === 'day'
       ? active.map((p) => ({
@@ -60,8 +62,9 @@ export default function AgendaPage() {
             </div>
           ),
         }))
-      : Array.from({ length: 7 }, (_, i) => {
-          const d = addDays(range.start, i)
+      : Array.from({ length: 7 }, (_, i) => addDays(range.start, i))
+          .filter((d) => workingDays.includes((d.getDay() + 6) % 7) || appts.some((a) => isoDay(new Date(a.starts_at)) === isoDay(d)))
+          .map((d) => {
           const iso = isoDay(d)
           return {
             key: iso,
@@ -69,9 +72,9 @@ export default function AgendaPage() {
             professional: profFilter ?? undefined,
             items: appts.filter((a) => isoDay(new Date(a.starts_at)) === iso),
             header: (
-              <button onClick={() => { setDay(iso); setView('day') }} className="text-left">
-                <p className="text-[11px] text-slate-400 uppercase">{d.toLocaleDateString('pt-BR', { weekday: 'short' }).replace('.', '')}</p>
-                <p className={cn('text-lg font-semibold', iso === isoDay() ? 'text-brand-600' : 'text-slate-800')}>{d.getDate()}</p>
+              <button onClick={() => { setDay(iso); setView('day') }} className="group flex items-center gap-2 text-left" title="Abrir este dia">
+                <span className={cn('flex size-8 items-center justify-center rounded-full text-sm font-semibold tabular-nums', iso === isoDay() ? 'bg-brand-600 text-white' : 'text-slate-800 group-hover:bg-slate-100')}>{d.getDate()}</span>
+                <span className={cn('text-xs font-medium uppercase', iso === isoDay() ? 'text-brand-700' : 'text-slate-400')}>{d.toLocaleDateString('pt-BR', { weekday: 'short' }).replace('.', '')}</span>
               </button>
             ),
           }
@@ -80,6 +83,16 @@ export default function AgendaPage() {
   const startHour = Math.min(clinic?.opening_hour ?? 8, ...appts.map((a) => new Date(a.starts_at).getHours()))
   const endHour = Math.max(clinic?.closing_hour ?? 18, ...appts.map((a) => new Date(a.ends_at).getHours() + 1))
   const canCreate = can('agenda:write')
+
+  // Ao abrir (ou trocar de dia/visão), rola a grade até perto do horário atual.
+  const scroller = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    const el = scroller.current
+    if (!el) return
+    const now = new Date()
+    const showsToday = isoDay(now) >= isoDay(range.start) && isoDay(now) < isoDay(range.end)
+    el.scrollTop = showsToday ? Math.max(0, ((now.getHours() * 60 + now.getMinutes() - startHour * 60) / 60) * HOUR_PX - 96) : 0
+  }, [view, day, startHour, range.start, range.end])
 
   return (
     <>
@@ -106,14 +119,19 @@ export default function AgendaPage() {
         {columns.length === 0 ? (
           <EmptyState title="Nenhum profissional cadastrado" description="Cadastre profissionais em Ajustes → Profissionais para montar a agenda." />
         ) : (
-          <div className="scrollbar-thin max-h-[calc(100vh-280px)] overflow-auto">
+          <div ref={scroller} className="scrollbar-thin max-h-[max(360px,calc(100dvh-290px))] overflow-auto">
+            {closedToday && (
+              <p className="sticky left-0 border-b border-amber-100 bg-amber-50 px-4 py-2 text-xs text-amber-800">
+                A clínica não atende neste dia da semana. Dá para agendar mesmo assim, mas o agendamento online e a IA não oferecem horários.
+              </p>
+            )}
             <TimeGrid
               columns={columns}
               startHour={startHour}
               endHour={endHour}
               showProfessional={view === 'week' && !profFilter}
               onOpen={setOpenId}
-              onEmptyClick={canCreate ? (c) => setCreating({ professional: c.professional, date: c.date }) : undefined}
+              onEmptyClick={canCreate ? (c, time) => setCreating({ professional: c.professional, date: c.date, time }) : undefined}
             />
           </div>
         )}

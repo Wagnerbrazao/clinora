@@ -56,7 +56,7 @@ function ThreadView({ id }: { id: number }) {
         </div>
         {data.patient && (
           <Link to={`/pacientes/${data.patient}`} className="hidden items-center gap-1 text-xs font-medium text-brand-600 hover:underline sm:flex">
-            {data.patient_name ?? 'Ver paciente'} <ExternalLink className="size-3" />
+            Ver paciente <ExternalLink className="size-3" />
           </Link>
         )}
         <label className="flex items-center gap-2 rounded-xl border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-600">
@@ -88,7 +88,7 @@ function ThreadView({ id }: { id: number }) {
                 if (body.trim()) send.mutate(body.trim())
               }
             }}
-            placeholder={data.ai_enabled ? 'Escreva para assumir a conversa…' : 'Escreva uma mensagem…'}
+            placeholder={data.ai_enabled ? 'Responder (assume a conversa)…' : 'Escreva uma mensagem…'}
             className="max-h-32 min-h-10 flex-1 resize-none rounded-xl border border-slate-200 px-3 py-2.5 text-sm focus:border-brand-400 focus:ring-4 focus:ring-brand-500/10 focus:outline-none"
           />
           <Button type="submit" loading={send.isPending} disabled={!body.trim()} icon={<Send className="size-4" />}>

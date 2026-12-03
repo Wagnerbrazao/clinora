@@ -45,13 +45,13 @@ interface SegmentedProps<K extends string> {
 
 export function Segmented<K extends string>({ items, value, onChange, className }: SegmentedProps<K>) {
   return (
-    <div className={cn('inline-flex rounded-xl bg-slate-100 p-1', className)}>
+    <div className={cn('scrollbar-none inline-flex max-w-full overflow-x-auto rounded-xl bg-slate-100 p-1', className)}>
       {items.map((t) => (
         <button
           key={t.key}
           onClick={() => onChange(t.key)}
           className={cn(
-            'rounded-lg px-3 py-1.5 text-xs font-medium transition-all',
+            'shrink-0 rounded-lg px-3 py-1.5 text-xs font-medium whitespace-nowrap transition-all',
             value === t.key ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500 hover:text-slate-700',
           )}
         >

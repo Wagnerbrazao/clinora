@@ -103,3 +103,17 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Itens de grid podem encolher: sem isto, um texto longo alarga a coluna e o conteúdo sai do cartão. */
+@layer base {
+  .grid > * {
+    min-width: 0;
+  }
+}
+
+@utility scrollbar-none {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}

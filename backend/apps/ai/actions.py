@@ -116,7 +116,7 @@ def stats(clinic) -> dict:
     return {
         "since": since.date().isoformat(), "total": agg["total"], "pending": agg["pending"], "executed": agg["executed"],
         "rejected": agg["rejected"], "failed": agg["failed"],
-        "approval_rate": round((agg["executed"] + agg["failed"]) * 100 / decided) if decided else 0,
+        "approval_rate": round((agg["executed"] + agg["failed"]) * 100 / decided) if decided else None,
         "cost_usd": round((agg["cost"] or 0) / 1_000_000, 4), "tokens": (agg["tin"] or 0) + (agg["tout"] or 0),
     }
 

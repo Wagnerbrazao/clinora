@@ -8,7 +8,9 @@ from django.utils import timezone
 
 from apps.accounts.models import Clinic, User
 from apps.accounts.services import create_clinic
-from apps.commercial.models import Lead, PipelineStage
+from apps.commercial.models import Campaign, Lead, PipelineStage, Quote, QuoteItem
+from apps.engagement.models import SurveyResponse
+from apps.inventory.models import InventoryItem
 from apps.finance.models import Charge, Transaction
 from apps.messaging.models import Conversation, KnowledgeEntry, Message
 from apps.patients.models import Patient
@@ -72,6 +74,7 @@ class Command(BaseCommand):
             p.save()
 
         tz = timezone.get_current_timezone()
+        now_hour = timezone.localtime().hour
         S = Appointment.Status
         appts = []
         for day_offset in range(-30, 8):
@@ -84,11 +87,15 @@ class Command(BaseCommand):
                     starts = datetime.combine(day, time(hour, 0), tzinfo=tz)
                     if day_offset < 0:
                         status = rnd.choices([S.COMPLETED, S.NO_SHOW, S.CANCELED], [85, 9, 6])[0]
-                    elif day_offset == 0 and hour < timezone.localtime().hour:
-                        # hoje, já passou: parte concluída, parte ainda aguardando a recepção
-                        status = rnd.choices([S.COMPLETED, S.CONFIRMED, S.SCHEDULED], [50, 25, 25])[0]
+                    elif day_offset == 0 and hour < now_hour - 1:
+                        status = rnd.choices([S.COMPLETED, S.NO_SHOW], [90, 10])[0]
+                    elif day_offset == 0 and hour == now_hour - 1:
+                        status = rnd.choice([S.IN_PROGRESS, S.COMPLETED])
+                    elif day_offset == 0 and hour == now_hour:
+                        # quem está na clínica agora: sala de espera ou em atendimento
+                        status = rnd.choice([S.CHECKED_IN, S.CHECKED_IN, S.IN_PROGRESS])
                     elif day_offset == 0:
-                        status = rnd.choice([S.CONFIRMED, S.CHECKED_IN, S.SCHEDULED])
+                        status = rnd.choice([S.CONFIRMED, S.CONFIRMED, S.SCHEDULED])
                     else:
                         status = rnd.choice([S.SCHEDULED, S.SCHEDULED, S.CONFIRMED])
                     appts.append(Appointment(
@@ -96,8 +103,20 @@ class Command(BaseCommand):
                         ends_at=starts + timedelta(minutes=svc.duration_min), status=status, price_cents=svc.price_cents,
                         booked_online=rnd.random() < 0.2,
                         finished_at=starts + timedelta(minutes=svc.duration_min) if status == S.COMPLETED else None,
+                        checked_in_at=starts - timedelta(minutes=rnd.randint(3, 15)) if status in (S.CHECKED_IN, S.IN_PROGRESS) else None,
+                        started_at=starts if status == S.IN_PROGRESS else None,
+                        room="Consultório 1" if status == S.IN_PROGRESS else "",
                     ))
         Appointment.objects.bulk_create(appts)
+
+        # A recepção nunca abre vazia: fora do expediente (noite, domingo) garante dois pacientes ainda por chegar hoje.
+        pending_today = sum(1 for a in appts if a.starts_at.date() == today and a.status in (S.SCHEDULED, S.CONFIRMED))
+        base = timezone.localtime().replace(minute=0, second=0, microsecond=0)
+        for i in range(max(0, 2 - pending_today)):
+            starts = min(base + timedelta(hours=1 + i), datetime.combine(today, time(23, 0), tzinfo=tz) - timedelta(minutes=30 * i))
+            appts.append(Appointment.objects.create(
+                clinic=clinic, patient=patients[30 + i], professional=pros[i], service=services[1], starts_at=starts,
+                ends_at=starts + timedelta(minutes=30), status=S.CONFIRMED, price_cents=services[1].price_cents))
 
         T = Transaction
         for a in Appointment.objects.filter(clinic=clinic, status=S.COMPLETED, price_cents__gt=0).select_related("service"):
@@ -118,6 +137,44 @@ class Command(BaseCommand):
             Charge.objects.create(clinic=clinic, patient=p, amount_cents=rnd.choice([25000, 35000, 120000]), method="PIX",
                                   status=Charge.Status.OVERDUE, description="Consulta", due_date=today - timedelta(days=rnd.randint(3, 15)),
                                   gateway="sandbox", pix_code="00020126-DEMO")
+
+        # Pesquisas de satisfação das consultas concluídas (a maioria respondida, notas altas)
+        comments = ["Atendimento excelente, muito atenciosa.", "Fui atendido no horário.", "Adorei o resultado!", "", "",
+                    "Recepção muito simpática.", "Esperei um pouco, mas valeu a pena.", ""]
+        done = list(Appointment.objects.filter(clinic=clinic, status=S.COMPLETED).order_by("-starts_at")[:60])
+        for a in done:
+            if rnd.random() < 0.35:
+                continue
+            answered = rnd.random() < 0.7
+            score = rnd.choices([10, 9, 8, 7, 5, 3], [40, 28, 14, 8, 6, 4])[0] if answered else None
+            SurveyResponse.objects.create(
+                clinic=clinic, patient=a.patient, appointment=a, professional=a.professional, score=score,
+                comment=(rnd.choice(comments) if answered and score >= 8 else "Demorou para ser chamado." if answered and score <= 5 else ""),
+                answered_at=a.ends_at + timedelta(hours=rnd.randint(1, 20)) if answered else None)
+
+        for name, sku, unit, qty, minimum, cost, days in [
+            ("Toxina botulínica 100U", "TOX-100", "fr", 6, 4, 68000, 200), ("Ácido hialurônico 1 ml", "AH-1", "sg", 3, 5, 52000, 320),
+            ("Luvas de procedimento M", "LUV-M", "cx", 18, 6, 3200, 500), ("Seringa 3 ml", "SER-3", "un", 240, 100, 45, 700),
+            ("Anestésico tópico", "ANE-30", "tb", 4, 3, 2900, 25), ("Gaze estéril", "GAZ-10", "pct", 60, 20, 380, 400),
+        ]:
+            InventoryItem.objects.create(clinic=clinic, name=name, sku=sku, unit=unit, quantity=qty, min_quantity=minimum,
+                                         cost_cents=cost, batch=f"L{rnd.randint(1000, 9999)}", expires_at=today + timedelta(days=days))
+
+        for patient, status, items, discount in [
+            (patients[20], Quote.Status.SENT, [(services[5], 1), (services[4], 3)], 10000),
+            (patients[21], Quote.Status.APPROVED, [(services[4], 4)], 8000),
+            (patients[22], Quote.Status.DRAFT, [(services[2], 1), (services[1], 2)], 0),
+            (patients[23], Quote.Status.REJECTED, [(services[5], 2)], 0),
+        ]:
+            q = Quote.objects.create(clinic=clinic, patient=patient, status=status, discount_cents=discount, valid_until=today + timedelta(days=15))
+            for svc, qty in items:
+                QuoteItem.objects.create(quote=q, service=svc, description=svc.name, quantity=qty, unit_cents=svc.price_cents)
+
+        Campaign.objects.create(clinic=clinic, name="Volta às consultas", status=Campaign.Status.SENT, sent_count=14,
+                                sent_at=timezone.now() - timedelta(days=6), audience={"inactive_days": 180},
+                                message="Oi, {nome}! Faz um tempo que você não vem. Que tal agendar seu retorno esta semana?")
+        Campaign.objects.create(clinic=clinic, name="Pacientes VIP: semana da pele", audience={"tags": ["VIP"]},
+                                message="Oi, {nome}! Esta semana a limpeza de pele sai com 15% para pacientes VIP. Quer um horário?")
 
         stages = list(PipelineStage.objects.filter(clinic=clinic).order_by("order"))
         for i, (name, interest, value) in enumerate([
