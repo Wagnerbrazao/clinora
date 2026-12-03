@@ -26,14 +26,14 @@ export function MobileTabBar() {
   )
 }
 
-/** …e as páginas do módulo como pílulas roláveis (no desktop isso fica na barra lateral). */
+/** …e as páginas do módulo como pílulas roláveis (em telas largas isso fica na barra lateral). */
 export function SubNav() {
   const { can } = useAuth()
   const { pathname } = useLocation()
   const pages = visiblePages(moduleForPath(pathname), can)
   if (pages.length < 2) return null
   return (
-    <div className="scrollbar-thin -mx-4 mb-5 flex gap-2 overflow-x-auto px-4 pb-1 md:-mx-8 md:px-8 lg:hidden">
+    <div className="scrollbar-thin -mx-4 mb-5 flex gap-2 overflow-x-auto px-4 pb-1 md:-mx-8 md:px-8 xl:hidden">
       {pages.map((p) => (
         <NavLink
           key={p.path}

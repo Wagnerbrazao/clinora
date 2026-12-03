@@ -28,16 +28,16 @@ export default function SurveysPage() {
     <>
       <PageHeader title="Pesquisas de satisfação" subtitle="NPS enviado automaticamente após cada consulta" />
       <div className="mb-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <Kpi label="NPS" value={<span className={npsColor(s?.nps ?? null)}>{s?.nps ?? '—'}</span>} hint="% promotores − % detratores" />
+        <Kpi label="NPS" value={<span className={npsColor(s?.nps ?? null)}>{s?.nps ?? '—'}</span>} hint={s?.nps === null || s?.nps === undefined ? "Aparece com as primeiras respostas" : "% promotores − % detratores"} />
         <Kpi label="Nota média" value={s?.average ? s.average.toLocaleString('pt-BR') : '—'} hint="de 0 a 10" />
-        <Kpi label="Respostas" value={s?.responses ?? 0} hint={`${s?.sent ?? 0} pesquisas enviadas · ${s?.sent ? Math.round(((s.responses ?? 0) * 100) / s.sent) : 0}% de resposta`} />
-        <Kpi label="Promotores / detratores" value={<span><span className="text-emerald-600">{promoters}</span><span className="text-slate-300"> / </span><span className="text-red-500">{detractors}</span></span>} hint="notas 9–10 / 0–6" />
+        <Kpi label="Respostas" value={s?.responses ?? 0} hint={s?.sent ? `${s.sent} enviadas · ${Math.round(((s.responses ?? 0) * 100) / s.sent)}% responderam` : 'Nenhuma pesquisa enviada ainda'} />
+        <Kpi label="Promotores / detratores" value={answered.length ? <span><span className="text-emerald-600">{promoters}</span><span className="text-slate-300"> / </span><span className="text-red-500">{detractors}</span></span> : '—'} hint="notas 9–10 / 0–6" />
       </div>
       <div className="grid gap-6 lg:grid-cols-[320px_1fr]">
         <Card>
           <CardHeader title="Por profissional" />
           <div className="space-y-2 px-5 pb-5">
-            {!s?.by_professional.length && <p className="text-sm text-slate-400">Sem respostas ainda.</p>}
+            {!s?.by_professional.length && <p className="rounded-xl bg-slate-50 px-3 py-4 text-sm text-slate-500">As notas por profissional aparecem aqui quando os pacientes responderem.</p>}
             {s?.by_professional.map((p) => (
               <div key={p.professional ?? '-'} className="flex items-center justify-between rounded-xl bg-slate-50 px-3 py-2.5">
                 <div>
@@ -57,7 +57,7 @@ export default function SurveysPage() {
             <Table
               rows={list.data ?? []}
               rowKey={(x) => x.id}
-              empty={<EmptyState icon={<Smile className="size-5" />} title="Nenhuma pesquisa enviada" />}
+              empty={<EmptyState icon={<Smile className="size-5" />} title="Nenhuma pesquisa enviada" description="A pesquisa sai pelo WhatsApp depois de cada consulta concluída." />}
               columns={[
                 { key: 'p', header: 'Paciente', render: (x) => <span className="font-medium text-slate-900">{x.patient_name}</span> },
                 { key: 'pr', header: 'Profissional', render: (x) => x.professional_name ?? '—' },

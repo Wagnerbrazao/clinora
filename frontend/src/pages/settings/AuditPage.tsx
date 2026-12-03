@@ -1,10 +1,9 @@
 import { useQuery } from '@tanstack/react-query'
-import { Bot, Cog, Search, ShieldCheck, User } from 'lucide-react'
+import { Bot, Cog, ShieldCheck, User } from 'lucide-react'
 import { useState } from 'react'
 import { auditApi } from '@/api'
-import { Badge, Card, EmptyState, Input, PageHeader, PageLoader, Segmented, Table } from '@/components/ui'
-import { useDebounce } from '@/hooks/useDebounce'
-import { dateTime } from '@/lib/format'
+import { Badge, Card, EmptyState, PageHeader, PageLoader, Segmented, Select, Table } from '@/components/ui'
+import { brl, dateTime } from '@/lib/format'
 import type { AuditLog } from '@/types'
 
 type ActorFilter = '' | 'USER' | 'AI' | 'SYSTEM'
@@ -15,16 +14,37 @@ const ACTOR = {
   SYSTEM: { label: 'Sistema', tone: 'violet' as const, icon: <Cog className="size-3" /> },
 }
 
-function compact(data: unknown): string {
-  if (data === null || data === undefined) return ''
-  const s = JSON.stringify(data)
-  return s.length > 140 ? `${s.slice(0, 140)}…` : s
+const ACTIONS: Record<string, string> = {
+  view: 'Visualizou', create: 'Criou', update: 'Alterou', delete: 'Excluiu', sign: 'Assinou', transcribe: 'Transcreveu',
+  propose: 'Sugeriu', execute: 'Executou', reject: 'Recusou', approve: 'Aprovou', reschedule: 'Remarcou', send: 'Enviou',
+  cancel: 'Cancelou', paid: 'Baixou pagamento', pay: 'Pagou', receive: 'Recebeu no caixa', open: 'Abriu', close: 'Fechou',
+  convert: 'Converteu', move: 'Moveu', issue: 'Emitiu', signup: 'Cadastrou', set_pin: 'Definiu PIN',
+}
+
+const ENTITIES: Record<string, string> = {
+  Patient: 'Paciente', MedicalRecord: 'Prontuário', Appointment: 'Consulta', AiAction: 'Sugestão da IA', Charge: 'Cobrança',
+  Transaction: 'Lançamento', CashSession: 'Caixa', Payout: 'Repasse', Invoice: 'Nota fiscal', Lead: 'Lead', Quote: 'Orçamento',
+  Campaign: 'Campanha', User: 'Membro da equipe', Clinic: 'Clínica',
+}
+
+const FIELD_LABELS: Record<string, string> = { method: 'forma', value: 'valor', status: 'status', from: 'de', to: 'para', stage: 'etapa', reason: 'motivo' }
+
+/** Resumo legível dos dados do evento (o JSON completo fica no título, ao passar o mouse). */
+function summary(data: unknown): string {
+  if (!data || typeof data !== 'object') return ''
+  const d = data as Record<string, unknown>
+  if (typeof d.title === 'string') return d.title
+  return Object.entries(d)
+    .filter(([, v]) => v !== null && v !== '' && typeof v !== 'object')
+    .slice(0, 3)
+    .map(([k, v]) => `${FIELD_LABELS[k] ?? k}: ${k === 'value' && typeof v === 'number' ? brl(v) : String(v)}`)
+    .join(' · ')
 }
 
 export default function AuditPage() {
   const [actor, setActor] = useState<ActorFilter>('')
   const [entity, setEntity] = useState('')
-  const ent = useDebounce(entity.trim(), 300)
+  const ent = entity
   const { data = [], isLoading } = useQuery({
     queryKey: ['audit', actor, ent],
     queryFn: () => auditApi.list({ actor: actor || undefined, entity: ent || undefined }),
@@ -39,7 +59,14 @@ export default function AuditPage() {
           onChange={setActor}
           items={[{ key: '', label: 'Todos' }, { key: 'USER', label: 'Usuários' }, { key: 'AI', label: 'IA' }, { key: 'SYSTEM', label: 'Sistema' }]}
         />
-        <Input placeholder="Entidade (ex.: Patient, Appointment)" value={entity} onChange={(e) => setEntity(e.target.value)} leading={<Search className="size-4" />} wrapperClassName="w-72" />
+        <Select
+          aria-label="Tipo de registro"
+          placeholder="Todos os registros"
+          value={entity}
+          onChange={(e) => setEntity(e.target.value)}
+          options={Object.entries(ENTITIES).map(([value, label]) => ({ value, label }))}
+          wrapperClassName="w-60"
+        />
       </div>
       <Card>
         {isLoading ? (
@@ -60,13 +87,13 @@ export default function AuditPage() {
                       {ACTOR[r.actor].icon}
                       {ACTOR[r.actor].label}
                     </Badge>
-                    {r.user_name && <span className="text-sm">{r.user_name}</span>}
+                    {r.user_name && <span className="text-sm text-slate-700">{r.user_name}</span>}
                   </div>
                 ),
               },
-              { key: 'action', header: 'Ação', render: (r) => <code className="text-xs font-medium text-slate-800">{r.action}</code> },
-              { key: 'entity', header: 'Entidade', render: (r) => <span className="text-sm">{r.entity}{r.entity_id && <span className="text-slate-400"> #{r.entity_id}</span>}</span> },
-              { key: 'data', header: 'Dados', render: (r) => <code className="block max-w-md truncate text-[11px] text-slate-500" title={JSON.stringify(r.data)}>{compact(r.data)}</code> },
+              { key: 'action', header: 'Ação', render: (r) => <span className="font-medium text-ink">{ACTIONS[r.action] ?? r.action}</span> },
+              { key: 'entity', header: 'Registro', render: (r) => <span>{ENTITIES[r.entity] ?? r.entity}{r.entity_id && <span className="text-slate-400"> nº {r.entity_id}</span>}</span> },
+              { key: 'data', header: 'Detalhes', render: (r) => <span className="block max-w-sm truncate text-xs text-slate-500" title={JSON.stringify(r.data)}>{summary(r.data)}</span> },
             ]}
           />
         )}

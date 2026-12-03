@@ -2,6 +2,8 @@ import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxi
 import { brl } from '@/lib/format'
 import type { FinanceSummary } from '@/types'
 
+const compactBRL = new Intl.NumberFormat('pt-BR', { notation: 'compact', maximumFractionDigits: 1 })
+
 export function DailyChart({ data }: { data: FinanceSummary['daily'] }) {
   return (
     <div className="h-64">
@@ -14,7 +16,8 @@ export function DailyChart({ data }: { data: FinanceSummary['daily'] }) {
             axisLine={false}
             width={56}
             tick={{ fontSize: 11, fill: '#94a3b8' }}
-            tickFormatter={(v: number) => (v >= 100000 ? `${Math.round(v / 100000)}k` : String(Math.round(v / 100)))}
+            allowDecimals={false}
+            tickFormatter={(v: number) => compactBRL.format(v / 100)}
           />
           <Tooltip
             cursor={{ fill: '#f1f5f9' }}

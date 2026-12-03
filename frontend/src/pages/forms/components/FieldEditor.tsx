@@ -16,9 +16,9 @@ export function FieldEditor({ field, index, total, onChange, onMove, onRemove }:
   const btn = 'rounded p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700 disabled:opacity-30'
   return (
     <div className="rounded-xl border border-slate-200 bg-white p-3">
-      <div className="grid gap-2 sm:grid-cols-[1fr_180px_auto]">
+      <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-2 md:grid-cols-[minmax(0,1fr)_170px_auto]">
         <Input placeholder="Pergunta" value={field.label} onChange={(e) => onChange({ ...field, label: e.target.value })} />
-        <Select value={field.type} onChange={(e) => onChange({ ...field, type: e.target.value as FormFieldType })} options={FIELD_TYPES} />
+        <Select wrapperClassName="col-span-2 row-start-2 md:col-span-1 md:row-start-auto" value={field.type} onChange={(e) => onChange({ ...field, type: e.target.value as FormFieldType })} options={FIELD_TYPES} />
         <div className="flex items-center gap-0.5">
           <button type="button" className={btn} disabled={index === 0} onClick={() => onMove(-1)} aria-label="Subir">
             <ArrowUp className="size-4" />
@@ -42,7 +42,6 @@ export function FieldEditor({ field, index, total, onChange, onMove, onRemove }:
       <label className="mt-2 inline-flex items-center gap-2 text-xs text-slate-500">
         <input type="checkbox" className="accent-brand-500" checked={Boolean(field.required)} onChange={(e) => onChange({ ...field, required: e.target.checked })} />
         Obrigatório
-        <span className="text-slate-300">· id: {field.id}</span>
       </label>
     </div>
   )

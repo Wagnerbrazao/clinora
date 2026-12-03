@@ -42,7 +42,7 @@ export function Table<T>({ columns, rows, rowKey, onRowClick, empty, className }
               className={cn('border-b border-slate-50 last:border-0', onRowClick && 'cursor-pointer hover:bg-slate-50/70')}
             >
               {columns.map((c) => (
-                <td key={c.key} className={cn('px-4 py-3 text-slate-700', alignClass[c.align ?? 'left'], c.className)}>
+                <td key={c.key} className={cn('px-4 py-3 whitespace-nowrap text-slate-700', alignClass[c.align ?? 'left'], c.className)}>
                   {c.render(row)}
                 </td>
               ))}

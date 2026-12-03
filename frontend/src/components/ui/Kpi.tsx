@@ -28,8 +28,8 @@ export function Kpi({ label, value, hint, icon, className, onClick }: KpiProps) 
 /** "R$" em cinza + número grande, como nos KPIs financeiros. */
 export function Money({ cents, className, negative }: { cents: number; className?: string; negative?: boolean }) {
   return (
-    <span className={cn('tabular-nums', className)}>
-      <span className="mr-1 font-normal text-slate-400">R$</span>
+    <span className={cn('whitespace-nowrap tabular-nums', className)}>
+      <span className="mr-[0.2em] align-[0.35em] text-[0.5em] font-medium text-slate-400">R$</span>
       {negative && cents > 0 ? '−' : ''}
       {money(Math.abs(cents))}
     </span>

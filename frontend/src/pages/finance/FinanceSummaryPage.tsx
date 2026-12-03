@@ -39,7 +39,7 @@ export default function FinanceSummaryPage() {
           <div className="grid gap-4 lg:grid-cols-3">
             <Card className="flex flex-col p-5 lg:row-span-2">
               <span className="text-xs font-medium text-slate-500">Saldo disponível</span>
-              <div className="mt-3 text-4xl font-semibold tracking-tight">
+              <div className="mt-3 font-display text-[clamp(1.75rem,3.2vw,2.75rem)] leading-none font-semibold tracking-tight text-ink">
                 <Money cents={data.balance} negative={data.balance < 0} />
               </div>
               <div className="mt-auto border-t border-slate-100 pt-4">

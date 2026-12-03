@@ -37,7 +37,7 @@ export default function CallPanelPage() {
 
   return (
     <div className="flex min-h-full flex-col bg-gradient-to-br from-brand-600 via-brand-700 to-brand-900 p-6 text-white md:p-10">
-      <header className="mb-8 flex items-center justify-between gap-4">
+      <header className="mb-8 flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-center gap-4">
           <LogoMark className="size-12 from-white/30 to-white/10 shadow-none" />
           <div>
@@ -45,7 +45,7 @@ export default function CallPanelPage() {
             <p className="text-sm text-white/60">Painel de chamadas</p>
           </div>
         </div>
-        <div className="flex items-center gap-6">
+        <div className="flex items-center gap-4 sm:gap-6">
           <button
             onClick={() => setSound((s) => (s ? false : unlockAudio()))}
             className="flex items-center gap-2 rounded-full bg-white/10 px-4 py-2 text-sm text-white/80 ring-1 ring-white/20 hover:bg-white/20"
@@ -54,8 +54,8 @@ export default function CallPanelPage() {
             {sound ? 'Som ativado' : 'Ativar som'}
           </button>
           <div className="text-right">
-            <p className="text-5xl font-semibold tabular-nums">{now.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}</p>
-            <p className="text-sm text-white/60 capitalize">{now.toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' })}</p>
+            <p className="text-4xl font-semibold tabular-nums sm:text-5xl">{now.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}</p>
+            <p className="text-sm text-white/60 first-letter:uppercase">{now.toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' })}</p>
           </div>
         </div>
       </header>

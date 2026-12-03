@@ -14,7 +14,7 @@ export function Sidebar() {
   const { data: stats } = useQuery({ queryKey: ['ai', 'stats'], queryFn: aiApi.stats, enabled: can('ai:approve'), refetchInterval: 30_000 })
 
   return (
-    <aside className="hidden w-56 shrink-0 flex-col border-r border-slate-200/70 bg-white px-3 py-5 lg:flex">
+    <aside className="hidden w-56 shrink-0 flex-col border-r border-slate-200/70 bg-white px-3 py-5 xl:flex">
       <p className="mb-3 px-3 text-[11px] font-semibold tracking-wider text-slate-400 uppercase">{mod.label}</p>
       <div className="flex flex-col gap-0.5">
         {pages.map((p) => {

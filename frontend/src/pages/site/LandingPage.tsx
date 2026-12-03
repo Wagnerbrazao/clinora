@@ -32,7 +32,7 @@ const AUTONOMY = [
 
 export default function LandingPage() {
   return (
-    <div className="min-h-full bg-white text-ink">
+    <div className="min-h-full overflow-x-clip bg-white text-ink">
       <header className="sticky top-0 z-40 border-b border-slate-200/60 bg-white/85 backdrop-blur">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-5">
           <Logo />
@@ -42,7 +42,7 @@ export default function LandingPage() {
             <a href="#controle" className="hover:text-ink">Controle</a>
           </nav>
           <div className="flex items-center gap-2">
-            <Link to="/login" className="rounded-xl px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100">Entrar</Link>
+            <Link to="/login" className="hidden rounded-xl px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100 sm:block">Entrar</Link>
             <Link to="/cadastro" className="rounded-xl bg-ink px-4 py-2 text-sm font-medium text-white hover:bg-ink-soft">Criar conta</Link>
           </div>
         </div>
@@ -53,7 +53,7 @@ export default function LandingPage() {
           <p className="inline-flex items-center gap-2 rounded-full bg-brand-50 px-3 py-1 text-xs font-medium text-brand-800">
             <span className="size-1.5 rounded-full bg-brand-500" /> Gestão de clínicas com IA
           </p>
-          <h1 className="mt-6 text-[44px] leading-[1.02] font-semibold sm:text-6xl lg:text-[68px]">
+          <h1 className="mt-6 text-[40px] leading-[1.04] text-balance font-semibold sm:text-6xl lg:text-[68px]">
             Sua recepção nunca mais esquece ninguém.
           </h1>
           <p className="mt-6 max-w-xl text-lg leading-relaxed text-slate-600">
@@ -69,7 +69,7 @@ export default function LandingPage() {
           </div>
           <p className="mt-5 text-sm text-slate-500">Sem cartão. Funciona no navegador, no computador da recepção ou no celular.</p>
         </div>
-        <div className="relative rounded-[28px] bg-ink p-8 sm:p-12">
+        <div className="relative overflow-hidden rounded-[28px] bg-ink p-5 sm:p-12">
           <div className="pointer-events-none absolute -top-10 -right-10 size-64 rounded-full bg-brand-500/30 blur-3xl" />
           <p className="relative mb-6 flex items-center gap-2 text-xs text-white/60">
             <span className="signal-dot" /> Fila de aprovação · Clínica Vida Plena
