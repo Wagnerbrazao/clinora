@@ -1,0 +1,10 @@
+django>=5.2,<6
+djangorestframework
+djangorestframework-simplejwt
+psycopg[binary]
+django-cors-headers
+django-filter
+anthropic
+python-dotenv
+pytest
+pytest-django

@@ -1,0 +1,14 @@
+node_modules
+dist
+.env
+*.log
+__pycache__/
+.venv/
+*.pyc
+referencias/salte/video/*.mp4
+backend/.server.log
+frontend/e2e/falhas/
+# Prints do site de referência (material de terceiros, só para estudo local)
+referencias/salte/
+.pytest_cache/
+*.sqlite3

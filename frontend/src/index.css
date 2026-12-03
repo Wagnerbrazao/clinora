@@ -1,0 +1,105 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Figtree", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: "Bricolage Grotesque", "Figtree", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+
+  /* Jade — a cor da marca Clinora */
+  --color-brand-50: #edf8f5;
+  --color-brand-100: #d3efe8;
+  --color-brand-200: #a8dfd2;
+  --color-brand-300: #70c7b4;
+  --color-brand-400: #34a891;
+  --color-brand-500: #0e8c77;
+  --color-brand-600: #0b7463;
+  --color-brand-700: #0c5d51;
+  --color-brand-800: #0e4a42;
+  --color-brand-900: #0f3d37;
+
+  /* Ink: superfícies da IA e do trilho. Signal: o que está esperando por você. */
+  --color-ink: #0f2420;
+  --color-ink-soft: #1a3631;
+  --color-signal: #ddf47e;
+  --color-canvas: #f3f6f5;
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+  body {
+    @apply bg-canvas text-slate-900 antialiased;
+    font-feature-settings: "ss01";
+  }
+  button {
+    cursor: pointer;
+  }
+  button:disabled {
+    cursor: not-allowed;
+  }
+  h1,
+  h2 {
+    font-family: var(--font-display);
+    letter-spacing: -0.02em;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-brand-500);
+    outline-offset: 2px;
+  }
+  ::selection {
+    background: var(--color-signal);
+    color: var(--color-ink);
+  }
+}
+
+@utility scrollbar-thin {
+  scrollbar-width: thin;
+  scrollbar-color: #d4d8de transparent;
+}
+
+@keyframes fade-in {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes slide-in {
+  from { transform: translateX(100%); }
+  to { transform: none; }
+}
+@utility animate-fade-in {
+  animation: fade-in 0.18s ease-out;
+}
+@utility animate-slide-in {
+  animation: slide-in 0.22s ease-out;
+}
+
+/* Sinal: pulso suave para o que aguarda uma decisão humana */
+@keyframes signal-pulse {
+  0% { box-shadow: 0 0 0 0 rgb(221 244 126 / 0.7); }
+  70% { box-shadow: 0 0 0 7px rgb(221 244 126 / 0); }
+  100% { box-shadow: 0 0 0 0 rgb(221 244 126 / 0); }
+}
+@utility signal-dot {
+  display: inline-block;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 9999px;
+  background: var(--color-signal);
+  animation: signal-pulse 1.8s ease-out infinite;
+}
+@keyframes rise {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: none; }
+}
+@utility animate-rise {
+  animation: rise 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

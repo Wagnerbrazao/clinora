@@ -1,0 +1,18 @@
+services:
+  postgres:
+    image: postgres:17-alpine
+    container_name: clinora-postgres
+    environment:
+      POSTGRES_USER: clinora
+      POSTGRES_PASSWORD: clinora
+      POSTGRES_DB: clinora_dj
+    ports:
+      - "5544:5432"
+    volumes:
+      - clinora_pg:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U clinora"]
+      interval: 5s
+      retries: 10
+volumes:
+  clinora_pg:
