@@ -49,6 +49,18 @@ def pick_patient(scope, name):
     scope.locator("button", has_text=name).filter(has_not_text="Cadastrar").first.click()
 
 
+def pick_public_slot(pg):
+    """Escolhe o primeiro horário livre, avançando de dia se hoje já acabou."""
+    slot = pg.locator("button", has_text=re.compile(r"^\d{2}:\d{2}$"))
+    for i in range(1, 6):
+        try:
+            expect(slot.first).to_be_visible(timeout=2500)
+            break
+        except AssertionError:
+            pg.locator("button", has_text=re.compile(r"^\s*\S{3}\s*\d{1,2}")).nth(i).click()
+    slot.first.click()
+
+
 def next_weekday(d=None):
     d = (d or date.today()) + timedelta(days=1)
     while d.weekday() == 6:
@@ -308,7 +320,7 @@ with sync_playwright() as p:
         pg.get_by_text("Consulta clínica").click()
         if pg.get_by_text("Dr. Paulo Mendes").count():
             pg.get_by_text("Dr. Paulo Mendes").first.click()
-        expect(pg.locator("button", has_text=re.compile(r"^\d{2}:\d{2}$")).first).to_be_visible()
+        pick_public_slot(pg)
         assert pg.get_by_role("button", name=re.compile("^dom", re.I)).count() == 0, "domingo apareceu na agenda online"
         c.close()
 
@@ -325,7 +337,7 @@ with sync_playwright() as p:
         prof = pub.get_by_text("Dr. Paulo Mendes")
         if prof.count():
             prof.first.click()
-        pub.locator("button", has_text=re.compile(r"^\d{2}:\d{2}$")).first.click()
+        pick_public_slot(pub)
         pub.get_by_role("button", name="Continuar").click()
         pub.get_by_label(re.compile("Nome")).fill(f"Online {STAMP}")
         pub.get_by_label(re.compile("WhatsApp")).fill(f"1196{STAMP}111")

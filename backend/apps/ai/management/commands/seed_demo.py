@@ -82,8 +82,11 @@ class Command(BaseCommand):
                 for hour in rnd.sample(range(8, 18), rnd.randint(3, 6)):
                     svc = rnd.choice(services[:3] if pro != pros[0] else [services[0], services[4], services[5]])
                     starts = datetime.combine(day, time(hour, 0), tzinfo=tz)
-                    if day_offset < 0 or (day_offset == 0 and hour < timezone.localtime().hour):
+                    if day_offset < 0:
                         status = rnd.choices([S.COMPLETED, S.NO_SHOW, S.CANCELED], [85, 9, 6])[0]
+                    elif day_offset == 0 and hour < timezone.localtime().hour:
+                        # hoje, já passou: parte concluída, parte ainda aguardando a recepção
+                        status = rnd.choices([S.COMPLETED, S.CONFIRMED, S.SCHEDULED], [50, 25, 25])[0]
                     elif day_offset == 0:
                         status = rnd.choice([S.CONFIRMED, S.CHECKED_IN, S.SCHEDULED])
                     else:

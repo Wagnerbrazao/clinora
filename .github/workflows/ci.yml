@@ -1,0 +1,124 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  PYTHON_VERSION: "3.13"
+  NODE_VERSION: "22"
+  # Banco do serviço Postgres abaixo; o Django lê estas variáveis em config/settings.py
+  DATABASE_URL_HOST: localhost
+  DATABASE_PORT: "5432"
+  DATABASE_NAME: clinora_dj
+  DATABASE_USER: clinora
+  DATABASE_PASSWORD: clinora
+  SECRET_KEY: ci-only-secret-key-not-used-anywhere-else-0123456789
+  TZ: America/Sao_Paulo
+
+jobs:
+  backend:
+    name: Backend (Django + pytest)
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: clinora
+          POSTGRES_PASSWORD: clinora
+          POSTGRES_DB: clinora_dj
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U clinora" --health-interval 5s --health-timeout 5s --health-retries 10
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+          cache-dependency-path: backend/requirements.txt
+      - run: pip install -r requirements.txt
+      - name: Migrações em dia
+        run: python manage.py makemigrations --check --dry-run
+      - run: python manage.py check
+      - run: python -m pytest -q
+
+  frontend:
+    name: Frontend (build + lint)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run build
+
+  e2e:
+    name: Ponta a ponta (Playwright)
+    needs: [backend, frontend]
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: clinora
+          POSTGRES_PASSWORD: clinora
+          POSTGRES_DB: clinora_dj
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U clinora" --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+          cache-dependency-path: backend/requirements.txt
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Instalar dependências
+        run: |
+          pip install -r backend/requirements.txt playwright
+          python -m playwright install --with-deps chromium
+          npm ci --prefix frontend
+      - name: Banco e dados de demonstração
+        working-directory: backend
+        run: |
+          python manage.py migrate --noinput
+          python manage.py seed_demo
+      - name: Subir backend e frontend
+        run: |
+          (cd backend && nohup python manage.py runserver 8000 > ../backend.log 2>&1 &)
+          (cd frontend && nohup npx vite --port 5180 --strictPort > ../frontend.log 2>&1 &)
+          npx --yes wait-on -t 60000 http-get://localhost:8000/api/public/clinics/clinica-vida-plena http://localhost:5180
+      - name: Rodar fluxos ponta a ponta
+        run: python frontend/e2e/e2e.py http://localhost:5180
+      - name: Prints das falhas e logs
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-falhas
+          path: |
+            frontend/e2e/falhas/
+            backend.log
+            frontend.log
+          retention-days: 7
