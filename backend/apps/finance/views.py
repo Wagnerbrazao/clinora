@@ -91,7 +91,7 @@ class CashView(APIView):
 class ChargeViewSet(TenantMixin, mixins.ListModelMixin, mixins.RetrieveModelMixin, viewsets.GenericViewSet):
     queryset = Charge.objects.select_related("patient")
     serializer_class = ChargeSerializer
-    required_permissions = {"list": "finance:read", "retrieve": "finance:read", "create": "charges:write"}
+    required_permissions = {"list": "charges:read", "retrieve": "charges:read", "create": "charges:write"}
     filterset_fields = ["status", "patient", "method"]
 
     def create(self, request):

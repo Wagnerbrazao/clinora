@@ -45,7 +45,7 @@ class FormResponseViewSet(TenantMixin, mixins.ListModelMixin, mixins.RetrieveMod
 class SurveyViewSet(TenantMixin, mixins.ListModelMixin, viewsets.GenericViewSet):
     queryset = SurveyResponse.objects.select_related("patient", "professional")
     serializer_class = SurveySerializer
-    required_permissions = "dashboard:read"
+    required_permissions = "commercial:read"
 
     @action(detail=False)
     def nps(self, request):

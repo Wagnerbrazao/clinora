@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { CalendarCheck, Clock, TrendingUp, Wallet } from 'lucide-react'
+import { CalendarCheck, CalendarClock, Clock, TrendingUp, Wallet } from 'lucide-react'
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { dashboardApi } from '@/api'
@@ -45,7 +45,7 @@ export default function DashboardPage() {
           icon={<Clock className="size-4" />}
           value={today.waiting}
           hint={today.called ? `${today.called} chamado(s) agora` : 'Ninguém chamado no momento'}
-          onClick={() => navigate('/recepcao')}
+          onClick={can('reception:operate') ? () => navigate('/recepcao') : undefined}
         />
         <Kpi
           label="Comparecimento"
@@ -57,13 +57,23 @@ export default function DashboardPage() {
             </>
           }
         />
-        <Kpi
-          label="Receita prevista"
-          icon={<Wallet className="size-4" />}
-          value={<Money cents={revenue.forecast_cents} />}
-          hint={`${brl(revenue.received_cents)} recebidos · ${revenue.awaiting_confirmation} a confirmar`}
-          onClick={can('finance:read') ? () => navigate('/financeiro') : undefined}
-        />
+        {revenue ? (
+          <Kpi
+            label="Receita prevista"
+            icon={<Wallet className="size-4" />}
+            value={<Money cents={revenue.forecast_cents} />}
+            hint={`${brl(revenue.received_cents)} recebidos · ${data.awaiting_confirmation} a confirmar`}
+            onClick={() => navigate('/financeiro')}
+          />
+        ) : (
+          <Kpi
+            label="A confirmar"
+            icon={<CalendarClock className="size-4" />}
+            value={data.awaiting_confirmation}
+            hint="Consultas futuras sem confirmação"
+            onClick={() => navigate('/agenda')}
+          />
+        )}
       </div>
 
       <div className="mt-6 grid gap-6 xl:grid-cols-[1.6fr_1fr]">

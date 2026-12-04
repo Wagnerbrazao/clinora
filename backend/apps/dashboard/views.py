@@ -57,11 +57,12 @@ class DashboardView(APIView):
                 "no_show": today.filter(status=S.NO_SHOW).count(),
             },
             "attendance": {"rate": this_rate, "previous": prev_rate, "delta": (this_rate - prev_rate) if this_rate is not None and prev_rate is not None else None},
+            # Valores só para quem pode ver o financeiro.
             "revenue": {
                 "forecast_cents": revenue.aggregate(s=Sum("amount_cents"))["s"] or 0,
                 "received_cents": revenue.filter(status="PAID").aggregate(s=Sum("amount_cents"))["s"] or 0,
-                "awaiting_confirmation": pending_confirmation,
-            },
+            } if "finance:read" in request.user.permissions else None,
+            "awaiting_confirmation": pending_confirmation,
             "by_professional": list(by_prof),
             "agenda": AppointmentSerializer(upcoming[:12], many=True).data,
             "ai_pending": AiAction.objects.filter(clinic=clinic, status=AiAction.Status.PROPOSED).count(),

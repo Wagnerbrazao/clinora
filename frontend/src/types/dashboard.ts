@@ -11,7 +11,9 @@ export interface Dashboard {
     no_show: number
   }
   attendance: { rate: number | null; previous: number | null; delta: number | null }
-  revenue: { forecast_cents: number; received_cents: number; awaiting_confirmation: number }
+  /** null para quem não pode ver o financeiro */
+  revenue: { forecast_cents: number; received_cents: number } | null
+  awaiting_confirmation: number
   by_professional: {
     professional__name: string
     professional__specialty: string

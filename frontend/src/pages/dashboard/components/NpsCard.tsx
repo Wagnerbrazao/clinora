@@ -1,10 +1,12 @@
 import { Smile } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { Card, CardHeader } from '@/components/ui'
+import { useAuth } from '@/hooks/useAuth'
 import { cn } from '@/lib/cn'
 import type { NpsSummary } from '@/types'
 
 export function NpsCard({ nps }: { nps: NpsSummary }) {
+  const { can } = useAuth()
   const tone = nps.nps === null ? 'text-slate-300' : nps.nps >= 75 ? 'text-emerald-600' : nps.nps >= 50 ? 'text-brand-600' : nps.nps >= 0 ? 'text-amber-600' : 'text-red-500'
   return (
     <Card>
@@ -12,11 +14,11 @@ export function NpsCard({ nps }: { nps: NpsSummary }) {
         title="NPS"
         subtitle="Satisfação dos pacientes"
         icon={<Smile className="size-4" />}
-        action={
+        action={can('commercial:read') && (
           <Link to="/comercial/pesquisas" className="text-xs font-medium text-brand-600 hover:underline">
             Detalhes
           </Link>
-        }
+        )}
       />
       {nps.responses === 0 ? (
         <p className="px-5 pb-5 text-sm text-slate-500">

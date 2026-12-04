@@ -46,12 +46,18 @@ class Command(BaseCommand):
         admin.set_pin(PIN)
         admin.save()
         User.objects.create_user(email="recepcao@clinora.dev", password=PASSWORD, name="Rita Recepção", clinic=clinic, role=User.Role.RECEPTION)
+        User.objects.create_user(email="financeiro@clinora.dev", password=PASSWORD, name="Fábio Financeiro", clinic=clinic, role=User.Role.FINANCE)
+        doctor = User.objects.create_user(email="profissional@clinora.dev", password=PASSWORD, name="Helena Duarte", clinic=clinic, role=User.Role.PROFESSIONAL)
+        doctor.set_pin(PIN)
+        doctor.save()
 
         pros = [Professional.objects.create(clinic=clinic, name=n, specialty=s, council=c, color=col, payout_percent=p) for n, s, c, col, p in [
             ("Dra. Helena Duarte", "Dermatologia", "CRM-SP 123456", "#2563eb", 60),
             ("Dr. Paulo Mendes", "Clínica geral", "CRM-SP 654321", "#16a34a", 50),
             ("Dra. Júlia Nunes", "Nutrição", "CRN-3 98765", "#db2777", 50),
         ]]
+        pros[0].user = doctor
+        pros[0].save(update_fields=["user"])
         services = [Service.objects.create(clinic=clinic, name=n, duration_min=d, price_cents=p, return_in_days=r) for n, d, p, r in [
             ("Consulta dermatológica", 30, 35000, 30), ("Consulta clínica", 30, 25000, 60), ("Avaliação nutricional", 45, 28000, 30),
             ("Retorno", 15, 0, None), ("Limpeza de pele", 60, 22000, None), ("Botox", 45, 120000, 120),

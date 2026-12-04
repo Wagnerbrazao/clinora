@@ -88,6 +88,23 @@ def test_professional_role_cannot_read_finance(ctx):
     api.force_authenticate(rec)
     assert api.get("/api/finance/summary").status_code == 403
     assert api.get("/api/patients").status_code == 200
+    assert api.get("/api/dashboard").data["revenue"] is None
+    assert all("payout_percent" not in p for p in api.get("/api/professionals").data)
+
+
+def test_reception_sees_cash_and_charges_but_not_finance(ctx):
+    from apps.accounts.models import User
+
+    rec = User.objects.create_user(email="rita@teste.dev", password="x12345678", name="Rita", clinic=ctx["clinic"], role=User.Role.RECEPTION)
+    api = APIClient()
+    api.force_authenticate(rec)
+    assert api.get("/api/finance/summary").status_code == 403
+    assert api.get("/api/transactions").status_code == 403
+    assert api.get("/api/invoices").status_code == 403
+    assert api.get("/api/payouts").status_code == 403
+    assert api.get("/api/charges").status_code == 200
+    assert api.get("/api/finance/cash").status_code == 200
+    assert api.get("/api/dashboard").data["revenue"] is None
 
 
 def test_approval_queue_approve_executes(ctx):

@@ -73,6 +73,7 @@ export const PERMISSION_LABELS: Record<string, string> = {
   'finance:read': 'Ver financeiro',
   'finance:write': 'Editar financeiro',
   'cash:operate': 'Operar caixa',
+  'charges:read': 'Ver cobranças',
   'charges:write': 'Criar cobranças',
   'payouts:manage': 'Gerir repasses',
   'invoices:write': 'Emitir notas fiscais',

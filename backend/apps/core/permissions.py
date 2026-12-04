@@ -8,7 +8,7 @@ PERMISSIONS = [
     "records:read", "records:write", "records:delete", "documents:write",
     "quotes:read", "quotes:write",
     "inventory:read", "inventory:write",
-    "finance:read", "finance:write", "cash:operate", "charges:write", "payouts:manage", "invoices:write",
+    "finance:read", "finance:write", "cash:operate", "charges:read", "charges:write", "payouts:manage", "invoices:write",
     "commercial:read", "commercial:write", "campaigns:send",
     "whatsapp:read", "whatsapp:write",
     "ai:approve", "ai:configure",
@@ -20,8 +20,8 @@ ROLE_PERMISSIONS = {
     "RECEPTION": [
         "dashboard:read", "patients:read", "patients:write", "agenda:read", "agenda:write",
         "reception:operate", "quotes:read", "quotes:write", "inventory:read", "cash:operate",
-        "charges:write", "commercial:read", "commercial:write", "whatsapp:read", "whatsapp:write",
-        "ai:approve", "forms:manage", "finance:read",
+        "charges:read", "charges:write", "commercial:read", "commercial:write", "whatsapp:read", "whatsapp:write",
+        "ai:approve", "forms:manage",
     ],
     "PROFESSIONAL": [
         "dashboard:read", "patients:read", "agenda:read", "agenda:write", "records:read",
@@ -30,7 +30,7 @@ ROLE_PERMISSIONS = {
     ],
     "FINANCE": [
         "dashboard:read", "patients:read", "agenda:read", "finance:read", "finance:write",
-        "cash:operate", "charges:write", "payouts:manage", "invoices:write", "quotes:read",
+        "cash:operate", "charges:read", "charges:write", "payouts:manage", "invoices:write", "quotes:read",
         "inventory:read", "inventory:write", "ai:approve", "audit:read",
     ],
 }

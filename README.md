@@ -32,7 +32,7 @@ npm install
 npm run dev                                              # http://localhost:5173 (ocupada? npx vite --port 5180)
 ```
 
-Login de demonstração: **admin@clinora.dev / clinora123** (PIN de assinatura: **1234**). Também existe `recepcao@clinora.dev`.
+Login de demonstração: **admin@clinora.dev / clinora123** (PIN de assinatura: **1234**). Para ver o que cada cargo enxerga, entre também com `recepcao@clinora.dev`, `profissional@clinora.dev` ou `financeiro@clinora.dev` (mesma senha).
 
 - Testes do backend: `cd backend && python -m pytest`
 - Teste ponta a ponta pela interface (Playwright, 26 fluxos): `python manage.py seed_demo --reset` e depois `cd frontend && npm run e2e`. As falhas ficam com print em `frontend/e2e/falhas/`.

@@ -8,6 +8,15 @@ class ProfessionalSerializer(serializers.ModelSerializer):
         model = Professional
         fields = ["id", "name", "specialty", "council", "color", "payout_percent", "active", "user"]
 
+    def to_representation(self, instance):
+        """O percentual de repasse só aparece para quem gerencia a clínica ou os repasses."""
+        data = super().to_representation(instance)
+        request = self.context.get("request")
+        perms = getattr(getattr(request, "user", None), "permissions", [])
+        if "settings:manage" not in perms and "payouts:manage" not in perms:
+            data.pop("payout_percent", None)
+        return data
+
 
 class ServiceSerializer(serializers.ModelSerializer):
     class Meta:

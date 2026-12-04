@@ -14,8 +14,8 @@ export const APP_ROUTES: AppRoute[] = [
   // Operacional
   { path: '/', page: p(() => import('@/pages/dashboard/DashboardPage')), perm: 'dashboard:read' },
   { path: '/agenda', page: p(() => import('@/pages/agenda/AgendaPage')), perm: 'agenda:read' },
-  { path: '/recepcao', page: p(() => import('@/pages/reception/ReceptionPage')), perm: 'agenda:read' },
-  { path: '/lista-de-espera', page: p(() => import('@/pages/waitlist/WaitlistPage')), perm: 'agenda:read' },
+  { path: '/recepcao', page: p(() => import('@/pages/reception/ReceptionPage')), perm: 'reception:operate' },
+  { path: '/lista-de-espera', page: p(() => import('@/pages/waitlist/WaitlistPage')), perm: 'agenda:write' },
   { path: '/pacientes', page: p(() => import('@/pages/patients/PatientsPage')), perm: 'patients:read' },
   { path: '/pacientes/:id', page: p(() => import('@/pages/patients/PatientDetailPage')), perm: 'patients:read' },
   { path: '/atendimento', page: p(() => import('@/pages/clinical/AttendancePage')), perm: 'records:read' },
@@ -26,14 +26,14 @@ export const APP_ROUTES: AppRoute[] = [
   { path: '/financeiro', page: p(() => import('@/pages/finance/FinanceSummaryPage')), perm: 'finance:read' },
   { path: '/financeiro/lancamentos', page: p(() => import('@/pages/finance/TransactionsPage')), perm: 'finance:read' },
   { path: '/financeiro/caixa', page: p(() => import('@/pages/finance/CashPage')), perm: 'cash:operate' },
-  { path: '/financeiro/cobrancas', page: p(() => import('@/pages/finance/ChargesPage')), perm: 'finance:read' },
+  { path: '/financeiro/cobrancas', page: p(() => import('@/pages/finance/ChargesPage')), perm: 'charges:read' },
   { path: '/financeiro/repasses', page: p(() => import('@/pages/finance/PayoutsPage')), perm: 'payouts:manage' },
   { path: '/financeiro/notas', page: p(() => import('@/pages/finance/InvoicesPage')), perm: 'finance:read' },
   // Comercial
   { path: '/comercial', page: p(() => import('@/pages/commercial/FunnelPage')), perm: 'commercial:read' },
   { path: '/comercial/campanhas', page: p(() => import('@/pages/commercial/CampaignsPage')), perm: 'commercial:read' },
-  { path: '/comercial/retornos', page: p(() => import('@/pages/commercial/ReturnsPage')), perm: 'patients:read' },
-  { path: '/comercial/pesquisas', page: p(() => import('@/pages/commercial/SurveysPage')), perm: 'dashboard:read' },
+  { path: '/comercial/retornos', page: p(() => import('@/pages/commercial/ReturnsPage')), perm: 'commercial:read' },
+  { path: '/comercial/pesquisas', page: p(() => import('@/pages/commercial/SurveysPage')), perm: 'commercial:read' },
   // WhatsApp
   { path: '/whatsapp', page: p(() => import('@/pages/whatsapp/InboxPage')), perm: 'whatsapp:read' },
   { path: '/whatsapp/conhecimento', page: p(() => import('@/pages/whatsapp/KnowledgePage')), perm: 'whatsapp:read' },
@@ -42,10 +42,10 @@ export const APP_ROUTES: AppRoute[] = [
   { path: '/ia/automacoes', page: p(() => import('@/pages/ai/AutomationsPage')), perm: 'ai:configure' },
   { path: '/ia/autonomia', page: p(() => import('@/pages/ai/AutonomyPage')), perm: 'ai:configure' },
   // Configurações
-  { path: '/configuracoes', page: p(() => import('@/pages/settings/ClinicSettingsPage')) },
+  { path: '/configuracoes', page: p(() => import('@/pages/settings/ClinicSettingsPage')), perm: 'settings:manage' },
   { path: '/configuracoes/equipe', page: p(() => import('@/pages/settings/TeamPage')), perm: 'users:manage' },
-  { path: '/configuracoes/profissionais', page: p(() => import('@/pages/settings/ProfessionalsPage')), perm: 'agenda:read' },
-  { path: '/configuracoes/servicos', page: p(() => import('@/pages/settings/ServicesPage')), perm: 'agenda:read' },
+  { path: '/configuracoes/profissionais', page: p(() => import('@/pages/settings/ProfessionalsPage')), perm: 'settings:manage' },
+  { path: '/configuracoes/servicos', page: p(() => import('@/pages/settings/ServicesPage')), perm: 'settings:manage' },
   { path: '/configuracoes/pin', page: p(() => import('@/pages/settings/PinPage')) },
   { path: '/configuracoes/auditoria', page: p(() => import('@/pages/settings/AuditPage')), perm: 'audit:read' },
 ]
