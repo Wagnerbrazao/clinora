@@ -114,7 +114,7 @@ jobs:
         run: python frontend/e2e/e2e.py http://localhost:5180
       - name: Prints das falhas e logs
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: e2e-falhas
           path: |
